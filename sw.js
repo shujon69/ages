@@ -1,4 +1,4 @@
-const CACHE_NAME = 'age-calc-v2';
+const CACHE_NAME = 'age-calc-v4';
 const urlsToCache = [
   './',
   './index.html',
