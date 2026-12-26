@@ -1250,5 +1250,66 @@
             }
         });
     </script>
+    <!-- মোবাইলে অ্যাপ ইনস্টল ব্যানার -->
+    <style>
+        #installBar {
+            position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            z-index: 10000; display: flex; align-items: center; gap: 10px; padding: 12px;
+            max-width: 480px; margin: 0 auto; border-radius: 16px; background: #fff; color: #222;
+            box-shadow: 0 8px 30px rgba(0,0,0,.25); font-size: 14px;
+        }
+        #installBar[hidden] { display: none; }
+        #installBar img { width: 44px; height: 44px; border-radius: 10px; }
+        #installText { flex: 1; line-height: 1.4; }
+        #installBar button { border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+        #installBtn { background: #c62828; color: #fff; }
+        #installClose { background: #eee; color: #333; }
+    </style>
+    <div id="installBar" hidden>
+        <img src="./icon.png" alt="">
+        <div id="installText"></div>
+        <button type="button" id="installBtn">ইনস্টল</button>
+        <button type="button" id="installClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <script>
+        (function () {
+            const ua = navigator.userAgent;
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+            if (installed || !(isIOS || /Android|Mobi/i.test(ua))) return;
+
+            const bar = document.getElementById('installBar');
+            const text = document.getElementById('installText');
+            const btn = document.getElementById('installBtn');
+            let promptEvent = null, closed = false;
+            text.textContent = 'Age Calculator অ্যাপটি ইনস্টল করুন';
+
+            window.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault();
+                promptEvent = e;
+                if (!closed) bar.hidden = false;
+            });
+
+            // প্রম্পট না এলেও (iPhone বা কিছু ব্রাউজার) ব্যানার দেখাবে
+            setTimeout(() => { if (!closed) bar.hidden = false; }, 2500);
+
+            btn.addEventListener('click', async () => {
+                if (promptEvent) {
+                    promptEvent.prompt();
+                    await promptEvent.userChoice;
+                    promptEvent = null;
+                    bar.hidden = true;
+                } else {
+                    text.textContent = isIOS
+                        ? 'Safari-র Share বাটন চাপুন, তারপর "Add to Home Screen" বেছে নিন'
+                        : 'Chrome-এর ⋮ মেনু থেকে "Install app" বা "Add to Home screen" চাপুন';
+                    btn.hidden = true;
+                }
+            });
+
+            document.getElementById('installClose').addEventListener('click', () => { closed = true; bar.hidden = true; });
+            window.addEventListener('appinstalled', () => { closed = true; bar.hidden = true; });
+        })();
+    </script>
 </body>
 </html>
