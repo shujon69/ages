@@ -767,6 +767,13 @@
             text-shadow: 0 2px 6px rgba(0,0,0,.45), 0 0 12px currentColor; white-space: nowrap;
         }
 
+        .pop-counter {
+            position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+            z-index: 2; display: flex; gap: 14px; padding: 6px 14px; border-radius: 20px; white-space: nowrap;
+            background: rgba(255,255,255,.94); box-shadow: 0 4px 14px rgba(0,0,0,.18);
+            font-size: 13px; font-weight: 700; color: #b71c1c;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
@@ -971,6 +978,23 @@
                 if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
             }
 
+            let tapPops = 0, holdPops = 0;
+
+            function showPopCount() {
+                let el = balloonLayer.querySelector('.pop-counter');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.className = 'pop-counter';
+                    balloonLayer.appendChild(el);
+                }
+                el.textContent = '';
+                [`👆 ট্যাপ: ${toBn(tapPops)}`, `✊ চেপে ধরে: ${toBn(holdPops)}`].forEach(txt => {
+                    const span = document.createElement('span');
+                    span.textContent = txt;
+                    el.appendChild(span);
+                });
+            }
+
             function addBalloon() {
                 if (!balloonLayer || document.hidden || balloonLayer.getElementsByClassName('balloon').length >= 35) return;
                 const b = document.createElement('button');
@@ -995,9 +1019,11 @@
 
                 let grow = null, pressedAt = 0, popped = false;
 
-                const pop = () => {
+                const pop = byHold => {
                     if (popped) return;
                     popped = true;
+                    if (byHold) holdPops++; else tapPops++;
+                    showPopCount();
                     const r = b.getBoundingClientRect();
                     const big = r.width / width; // যত বড়, তত বড় বিস্ফোরণ
                     if (typeof confetti !== 'undefined') {
@@ -1018,7 +1044,7 @@
                     pressedAt = performance.now();
                     anim.pause(); // ধরে রাখলে বেলুন থেমে থাকবে
                     grow = b.animate([{ scale: 1 }, { scale: 2.8 }], { duration: 1500, easing: 'ease-in', fill: 'forwards' });
-                    grow.onfinish = pop;
+                    grow.onfinish = () => pop(true);
                 });
                 b.addEventListener('pointerup', () => {
                     if (!grow) return;
@@ -1041,6 +1067,7 @@
                 balloonLayer = document.createElement('div');
                 balloonLayer.className = 'balloon-layer';
                 document.body.appendChild(balloonLayer);
+                showPopCount();
                 for (let i = 0; i < 30; i++) setTimeout(addBalloon, i * 180);
                 balloonTimer = setInterval(addBalloon, 600);
             }
