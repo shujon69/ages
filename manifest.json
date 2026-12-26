@@ -1,6 +1,6 @@
 {
-  "name": "বয়স গণনা লাইভ",
-  "short_name": "বয়স গণনা",
+  "name": "Age Calculator",
+  "short_name": "Age Calculator",
   "description": "আপনার প্রিয়জনদের বয়স লাইভ গণনা করার একটি সহজ ওয়েব অ্যাপ।",
   "start_url": "./index.html",
   "display": "standalone",
